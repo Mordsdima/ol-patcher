@@ -72,13 +72,6 @@ public class Patching
                 
                 if (!File.Exists(Path.Combine(titlePath, bestAsiLoaderName)))
                     ApplySinglePatch("asi_loader.dll", Path.Combine(titlePath, bestAsiLoaderName));
-                else
-                    // the crappiest check ever if you ask me
-                    MessageBox.Show(
-                        "There was a conflict, please report this, patch may not work properly.",
-                        "Conflict",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
             }
             // redirector (unconditional)
             ApplySinglePatch("redirector.asi", Path.Combine(titlePath, "redirector.asi"));

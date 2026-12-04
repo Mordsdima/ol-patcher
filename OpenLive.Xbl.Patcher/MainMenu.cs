@@ -34,7 +34,7 @@ public partial class MainMenu : Form
     private void MainMenu_Load(object sender, EventArgs e)
     {
         SetPlaceholder(TitlePath, "Title path...");
-        //Titles.Items.Add("System-wide"); disable for now
+        Titles.Items.Add("System-wide");
         Titles.Items.AddRange([..TitleManager.DiscoverTitles()]);
 
         if (!TlsChecker.IsOsTls12Enabled())
@@ -73,6 +73,8 @@ public partial class MainMenu : Form
             case string:
             {
                 TitlePath.Text = "";
+                TitlePath.Enabled = false;
+                ChooseFolder.Enabled = false;
                 TitleIcon.ImageLocation = "";
                 TitleName.Text = "System-wide patching";
                 TitleId.Text = "00000000";
@@ -93,6 +95,8 @@ public partial class MainMenu : Form
             case TitleManager.Title selectedTitle:
             {
                 TitlePath.Text = selectedTitle.Path;
+                TitlePath.Enabled = true;
+                ChooseFolder.Enabled = true;
                 TitleIcon.ImageLocation = TitleManager.GetImageUrl(selectedTitle.Id);
                 TitleName.Text = selectedTitle.Name;
                 TitleId.Text = selectedTitle.Id.ToString("X8");
@@ -165,10 +169,16 @@ public partial class MainMenu : Form
             switch (Titles.SelectedItem)
             {
                 case string:
+                    if (MessageBox.Show(
+                            "Before installing system-wide mod you should revert patches in titles you're going to play because per-title & system-wide patches are not compatible with each other. Do you still want to continue?", 
+                            "System-wide patch warning",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Question) == DialogResult.No)
+                        return;
                     Patching.ApplyPatch(string.Empty);
                     break;
-                case TitleManager.Title title:
-                    Patching.ApplyPatch(title.Path);
+                default:
+                    Patching.ApplyPatch(TitlePath.Text);
                     break;
             }
 
@@ -198,7 +208,8 @@ public partial class MainMenu : Form
                 case string:
                     Patching.RevertPatch(Environment.GetFolderPath(Environment.SpecialFolder.SystemX86), 0);
                     break;
-                case TitleManager.Title title:
+                default:
+                    var title = TitleManager.ParseConfigurationFromFolder(TitlePath.Text);
                     Patching.RevertPatch(title.Path, title.Id);
                     break;
             }
